@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>德国科隆大教堂 Kölner Dom · 1:1 纯净教堂仿 UE5 影视级实时 3D 数字复刻</title>
+  <script type="module" crossorigin src="./assets/index-CU-4dxi9.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-core-BOXuFKHY.js">
+  <link rel="modulepreload" crossorigin href="./assets/three-addons-QnN5Zmyh.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-DxKiBFiM.css">
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <div class="loader-card">
+      <div class="loader-crest">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9.5 3.5V1.2M8.1 2.4H10.9M26.5 3.5V1.2M25.1 2.4H27.9"/>
+          <path d="M9.5 3.5L6.3 15.5V33.5H12.7V15.5L9.5 3.5ZM26.5 3.5L23.3 15.5V33.5H29.7V15.5L26.5 3.5Z"/>
+          <path d="M6.3 20.5H12.7M23.3 20.5H29.7M12.7 22L18 14.5L23.3 22"/>
+          <path d="M18 14.5V12.6M15.2 33.5V27.8C15.2 25.8 18 24.4 18 24.4C18 24.4 20.8 25.8 20.8 27.8V33.5"/>
+          <path d="M4.5 33.5H31.5"/>
+        </svg>
+      </div>
+      <h1>科隆大教堂 · KÖLNER DOM</h1>
+      <p class="loader-sub">1:1 纯净大教堂 · 仿 UE5 影视级实时渲染（105 尊独立精雕 + 6 大真 3D 高浮雕）</p>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-fill"></div>
+      </div>
+      <div id="loading-status" class="loader-status">正在初始化 WebGL 引擎、环境光贴图与 Draco 解码器...</div>
+    </div>
+  </div>
+
+  <!-- Top Header Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.5 3.5V1.2M8.1 2.4H10.9M26.5 3.5V1.2M25.1 2.4H27.9"/>
+          <path d="M9.5 3.5L6.3 15.5V33.5H12.7V15.5L9.5 3.5ZM26.5 3.5L23.3 15.5V33.5H29.7V15.5L26.5 3.5Z"/>
+          <path d="M12.7 22L18 14.5L23.3 22M18 14.5V12.6M15.2 33.5V27.8C15.2 25.8 18 24.4 18 24.4C18 24.4 20.8 25.8 20.8 27.8V33.5"/>
+          <path d="M4.5 33.5H31.5"/>
+        </svg>
+      </span>
+      <div>
+        <div class="brand-title">科隆大教堂 <span class="brand-en">KÖLNER DOM</span></div>
+        <div class="brand-meta">1:1 纯净教堂 · 仿 UE5 实时光影 · 105 尊精雕 + 6 大真 3D 浮雕</div>
+      </div>
+    </div>
+
+    <!-- Primary Mode Switch -->
+    <div class="mode-switch">
+      <button id="btn-mode-exterior" class="mode-btn active" title="室外 360° 环绕观看大教堂与莱茵河全城">
+        🏛️ 室外 360° 全景
+      </button>
+      <button id="btn-mode-interior" class="mode-btn" title="从广场台阶第一视角步行走进大门参观大殿">
+        🚶 第一视角入殿漫游
+      </button>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-toggle-rain" class="icon-btn" title="切换科隆雨天与镜面积水倒影（默认晴天零开销，配合夜景更惊艳）">🌧️ 雨天积水</button>
+      <button id="btn-ring-bell" class="icon-btn" title="敲响科隆大教堂 24 吨“厚彼得”青铜大钟">🔔 敲响大钟</button>
+      <button id="btn-toggle-audio" class="icon-btn" title="开关河风、雨声与大殿管风琴空间音效">🔇 空间音效</button>
+      <button id="btn-toggle-ao" class="icon-btn active" title="开关半分辨率 GTAO 实时接触阴影（关掉可再提帧）">🌓 实时AO</button>
+      <button id="btn-toggle-bloom" class="icon-btn active" title="切换影院级泛光与体积光影">✨ 光影增强</button>
+      <button id="btn-toggle-labels" class="icon-btn active" title="切换 1:1 建筑尺寸标注">📏 标注</button>
+      <button id="btn-toggle-hud" class="icon-btn" title="隐藏/显示控制面板 (快捷键 H)">👁️ 隐藏</button>
+    </div>
+  </header>
+
+  <!-- 3D Projected Dimension Labels Layer -->
+  <div id="labels-layer"></div>
+
+  <!-- Side Control Panel -->
+  <aside id="control-panel" class="side-panel">
+    <!-- Exterior Controls -->
+    <div id="panel-exterior">
+      <div class="panel-section">
+        <div class="section-title">经典大教堂鉴赏机位</div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-ext-preset="hero">西南 3/4 史诗全景</button>
+          <button class="preset-btn" data-ext-preset="portal_main">🗿 西主门与真 3D 浮雕</button>
+          <button class="preset-btn" data-ext-preset="portal_magi">👑 左门 · 三王门</button>
+          <button class="preset-btn" data-ext-preset="portal_peter">🔑 右门 · 彼得门</button>
+          <button class="preset-btn" data-ext-preset="macro_madonna">🗽 精雕近赏·圣母与先知</button>
+          <button class="preset-btn" data-ext-preset="macro_peter">⚔️ 精雕近赏·彼得与使徒</button>
+          <button class="preset-btn" data-ext-preset="portal_south">🏛️ 南耳堂正门（13 尊+受难浮雕）</button>
+          <button class="preset-btn" data-ext-preset="portal_north">🏛️ 北耳堂正门（13 尊+加冕浮雕）</button>
+          <button class="preset-btn" data-ext-preset="apse_ext">⛪ 东端七礼拜堂飞扶壁</button>
+          <button class="preset-btn" data-ext-preset="tower97">🔭 南塔 97m 观景</button>
+          <button class="preset-btn" data-ext-preset="west">西立面双塔全貌</button>
+          <button class="preset-btn" data-ext-preset="west_detail">📸 西立面花格近景</button>
+          <button class="preset-btn" data-ext-preset="spire_top">✨ 157m 塔顶十字花与星徽</button>
+          <button class="preset-btn" data-ext-preset="aerial">拉丁十字教堂鸟瞰</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-title">仿 UE5 电影级天光与体积光影</div>
+        <div class="lighting-row">
+          <button class="light-btn active" data-time="sunset">🌅 黄金日落</button>
+          <button class="light-btn" data-time="afternoon">☀️ 晴昼</button>
+          <button class="light-btn" data-time="mist">🌫️ 晨雾</button>
+          <button class="light-btn" data-time="night">🌙 夜景</button>
+        </div>
+        <div class="slider-row" style="margin-top: 10px;">
+          <label for="sun-hour">实时太阳时刻: <span id="sun-hour-val">17:51</span></label>
+          <input id="sun-hour" type="range" min="6.5" max="20.5" step="0.25" value="17.85" />
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-title">纯净教堂 · 仿 UE5 实时引擎特性</div>
+        <ul class="help-list">
+          <li><b>零程序化简模</b>：全馆 105 尊独立精雕 + 6 大真 3D 高浮雕 + 196 尊拱券坐像 + 75 尊扶壁/塔楼壁龛像</li>
+          <li><b>仿 UE5 Lumen &amp; Nanite 观感</b>：全分辨率 GTAO 接触暗部 + 暖石多反弹 GI + 4K 紧聚焦软阴影 + TSR 微锐化与太阳体积光柱</li>
+          <li><b>纯净大教堂独赏</b>：已彻底剥离全部非教堂城建，显存与算力 100% 倾注于 157m 哥特圣殿本体</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Interior / Seamless Walk-in Controls -->
+    <div id="panel-interior" class="hidden">
+      <div class="panel-section">
+        <div class="section-title">无缝步入正门 &amp; 参观导览</div>
+        <button id="btn-auto-walkin" class="primary-action-btn accent-btn">
+          🚪 一键体验：从广场走上台阶步入正门
+        </button>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-int-preset="plaza_entry">门外广场起点</button>
+          <button class="preset-btn" data-int-preset="portal">主门中殿轴线</button>
+          <button class="preset-btn" data-int-preset="bavaria">🎨 巴伐利亚叙事彩窗</button>
+          <button class="preset-btn" data-int-preset="nave">中殿与燕巢管风琴</button>
+          <button class="preset-btn" data-int-preset="klarenaltar">📜 克拉拉多联画·忏悔室</button>
+          <button class="preset-btn" data-int-preset="pulpit_chris">⛪ 1522布道坛·交叉祭坛</button>
+          <button class="preset-btn" data-int-preset="crossing">交叉厅 43m 拱顶</button>
+          <button class="preset-btn" data-int-preset="richter">南耳堂里希特彩窗</button>
+          <button class="preset-btn" data-int-preset="north_organ">🎹 北耳堂大管风琴·圣坛</button>
+          <button class="preset-btn" data-int-preset="st_chris_murals">🗿 圣克里斯托弗·壁画墙</button>
+          <button class="preset-btn" data-int-preset="lady_chapel">🖼️ 洛赫纳三联画·圣母堂</button>
+          <button class="preset-btn" data-int-preset="apse_chapels">⚱️ 七座礼拜堂与主教墓</button>
+          <button class="preset-btn" data-int-preset="altar">✨ 黑白大理石高祭坛</button>
+          <button class="preset-btn" data-int-preset="shrine">👑 黄金三王圣龛微距</button>
+          <button class="preset-btn" data-int-preset="gero">✝️ 盖罗十字架(970年)</button>
+          <button class="preset-btn" data-int-preset="spiral_entry">🌀 20m 三层拱廊螺旋石梯</button>
+          <button class="preset-btn" data-int-preset="triforium">🏛️ 20.2m 高空三层拱廊</button>
+          <button class="preset-btn" data-int-preset="south_tower_entry">🏰 南塔登顶入口 (1→97m)</button>
+          <button class="preset-btn" data-int-preset="bell_chamber">🔔 53m 24吨大钟室</button>
+          <button class="preset-btn" data-int-preset="tower_steel_stair">⏫ 70m 八角镂空铁梯</button>
+          <button class="preset-btn" data-int-preset="tower_platform">🗼 97.25m 南塔观景漫游</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-title">第一视角沉浸控制</div>
+        <button id="btn-pointer-lock" class="primary-action-btn">🎯 锁屏沉浸漫游 [快捷键 F]</button>
+        <div class="slider-row">
+          <label for="walk-speed">步行速度: <span id="walk-speed-val">5.5</span> m/s</label>
+          <input id="walk-speed" type="range" min="2.0" max="14.0" step="0.5" value="5.5" />
+        </div>
+        <ul class="help-list">
+          <li><b>F 键</b>（或双击画面）：随时一键锁定 / 解锁鼠标沉浸漫游（锁定时自动收起右侧面板）；<b>H 键</b>：快速隐藏 / 显示面板</li>
+          <li><b>W / A / S / D</b> 或方向键：广场 → 门阶 → 敞开青铜大门 → 主殿自由漫游</li>
+          <li>开启顶部 <b>🔊 空间音效</b> 后，进门瞬间河风自动渐变为哥特管风琴圣咏！</li>
+        </ul>
+      </div>
+
+      <!-- On-screen virtual walk pad for click/touch users -->
+      <div class="panel-section">
+        <div class="section-title">快捷移动按键（免键盘可用）</div>
+        <div class="dpad">
+          <button class="dpad-btn" data-move="forward">▲ 前进</button>
+          <div class="dpad-mid">
+            <button class="dpad-btn" data-move="left">◀ 左移</button>
+            <button class="dpad-btn" data-move="right">右移 ▶</button>
+          </div>
+          <button class="dpad-btn" data-move="backward">▼ 后退</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real-time 1:1 Scale & Performance Telemetry -->
+    <div class="telemetry-box">
+      <div class="tele-item">
+        <span class="tele-label">当前区域 / 眼高</span>
+        <span id="tele-alt" class="tele-val">室外 · 93.2 m</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">实时帧率</span>
+        <span id="tele-fps" class="tele-val">60 FPS</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">渲染批次</span>
+        <span id="tele-calls" class="tele-val">--</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">三角面数</span>
+        <span id="tele-tris" class="tele-val">--</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Subtle First-Person Crosshair -->
+  <div id="crosshair" class="hidden"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+</body>
+</html>
