@@ -1,0 +1,20 @@
+# 依赖
+node_modules/
+web/node_modules/
+
+# 构建缓存
+.vite/
+web/.vite/
+dist/.vite/
+
+# 源码里的模型副本：与 web/dist/models 完全重复（269 MB），不入库
+# 需要重新构建时，先把成品模型拷回 public：
+#   robocopy web\dist\models web\public\models /E
+web/public/models/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
